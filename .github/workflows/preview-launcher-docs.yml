@@ -1,0 +1,41 @@
+name: Preview launcher documentation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Preview README and wiki changes
+        shell: bash
+        run: |
+          wiki="$RUNNER_TEMP/firemote-wiki"
+          git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$wiki"
+          node scripts/preview-launcher-docs.mjs . "$wiki" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            git diff -- README.md
+            git -C "$wiki" diff --src-prefix=a/wiki/ --dst-prefix=b/wiki/ -- Firemote-App-Launchers.md Home.md
+          } > "$RUNNER_TEMP/launcher-docs.diff"
+          if [[ -s "$RUNNER_TEMP/launcher-docs.diff" ]]; then
+            cat "$RUNNER_TEMP/launcher-docs.diff"
+            {
+              echo
+              echo '~~~~diff'
+              cat "$RUNNER_TEMP/launcher-docs.diff"
+              echo '~~~~'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "All three documents are up to date." >> "$GITHUB_STEP_SUMMARY"
+          fi
