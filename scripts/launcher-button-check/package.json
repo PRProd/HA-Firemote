@@ -1,0 +1,8 @@
+{
+  "name": "firemote-launcher-button-check",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "acorn": "8.15.0"
+  }
+}
