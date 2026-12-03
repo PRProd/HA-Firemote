@@ -6,6 +6,11 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlencode
 
+# Remove terminal colors, cursor controls and hyperlink wrappers before rendering.
+ANSI_ESCAPE = re.compile(
+    r"(?:\x1b\]|\x9d)[^\x07\x1b\x9c]*(?:\x07|\x1b\\|\x9c)"
+    r"|(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]"
+)
 MARKER = "<!-- firemote-launcher-preview -->"
 
 
@@ -15,7 +20,7 @@ def api(path, *args):
 
 def preview_text(log):
     # Only display a completed preview's output. Never interpret it as commands.
-    lines = [re.sub(r"^\ufeff?\d{4}-\S+Z ", "", line) for line in log.splitlines()]
+    lines = [re.sub(r"^\ufeff?\d{4}-\S+Z ", "", line) for line in ANSI_ESCAPE.sub("", log).splitlines()]
     counts = next((line for line in lines if re.fullmatch(
         r"\d+ apps \+ \d+ functions \+ \d+ inputs = \d+ options", line)), None)
     if not counts:
@@ -52,9 +57,14 @@ def main():
     number = matches[0]["number"]
     message = "Preview " + run["conclusion"] + ". See the run for details."
     if run["conclusion"] == "success":
-        jobs = json.loads(api(f"{root}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"))["jobs"]
-        job = next(j for j in jobs if j["name"] == "preview")
-        message = preview_text(api(f"{root}/actions/jobs/{job['id']}/logs"))
+        try:
+            jobs = json.loads(api(f"{root}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"))["jobs"]
+            job = next((j for j in jobs if j["name"] == "preview"), None)
+            if job:
+                log = api(f"{root}/actions/jobs/{job['id']}/logs", "--allow-escape-sequences")
+                message = preview_text(log)
+        except (subprocess.CalledProcessError, UnicodeError, json.JSONDecodeError):
+            message = "The preview succeeded. See the linked run summary for the result."
     link = f"https://github.com/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}"
     stamp = f"<!-- run {run['id']} attempt {run['run_attempt']} -->"
     body = f"{MARKER}\n{stamp}\n### Firemote documentation preview\n\n{message}\n\n[Review run for `{sha[:8]}`]({link})"
