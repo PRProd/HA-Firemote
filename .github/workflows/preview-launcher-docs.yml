@@ -1,0 +1,94 @@
+name: Preview launcher documentation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.preview.outputs.changed }}
+      digest: ${{ steps.preview.outputs.digest }}
+      wiki: ${{ steps.preview.outputs.wiki }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: preview
+        name: Preview README and wiki changes
+        run: |
+          git clone --quiet --depth 1 "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+          bash scripts/launcher-docs-diff.sh "$RUNNER_TEMP/wiki" "$RUNNER_TEMP/docs.diff" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/docs.diff" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "wiki=$(git -C "$RUNNER_TEMP/wiki" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ -s "$RUNNER_TEMP/docs.diff" ]]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            cat "$RUNNER_TEMP/docs.diff"
+            {
+              echo
+              echo '~~~~diff'
+              cat "$RUNNER_TEMP/docs.diff"
+              echo '~~~~'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            echo 'All three documents are up to date.' | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+        shell: bash
+
+  publish:
+    name: Apply reviewed documentation
+    needs: preview
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.preview.outputs.changed == 'true'
+    environment: Firemote documentation
+    concurrency:
+      group: publish-launcher-documentation
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify recorded human approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          # Review history is scoped to a run ID, not an individual retry.
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo "Start a new manual workflow run so approval belongs to this preview."
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e 'any(.[]; .state == "approved" and .user.type == "User" and any(.environments[]; .name == "Firemote documentation"))' ||
+            { echo "A required reviewer must approve the Firemote documentation environment for this run."; exit 1; }
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Publish the reviewed diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_WIKI: ${{ needs.preview.outputs.wiki }}
+          REVIEWED_DIGEST: ${{ needs.preview.outputs.digest }}
+        shell: bash
+        run: |
+          gh auth setup-git
+          git clone --quiet --depth 1 "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+          bash scripts/publish-launcher-docs.sh "$RUNNER_TEMP/wiki"
