@@ -4,6 +4,7 @@ title: "[New App Shortcut]: "
 labels: ["New App Shortcut", "enhancement"]
 assignees:
   - PRProd
+type: Feature
 body:
   - type: markdown
     attributes:
