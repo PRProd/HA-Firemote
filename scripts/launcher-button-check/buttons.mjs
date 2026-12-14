@@ -23,34 +23,75 @@ function stringValue(node) {
 export function buttons(source) {
   const result = new Map();
   if (source === null) return result;
-  const tree = parse(source, {ecmaVersion: 'latest', sourceType: 'module'});
+  const tree = parse(source, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
   const declaration = tree.body.flatMap(node => (node.declaration ?? node).declarations ?? [])
     .find(node => node.id.name === 'launcherData');
   if (declaration?.init?.type !== 'ObjectExpression') throw new Error('Expected a launcherData object.');
   for (const entry of declaration.init.properties) {
     const key = nameOf(entry);
-    if (result.has(key) || entry.value.type !== 'ObjectExpression') throw new Error('Expected unique launcher objects.');
-    const fields = entry.value.properties.filter(field => nameOf(field) === 'button');
-    if (fields.length > 1) throw new Error('Duplicate button field in launcherData.');
-    const value = fields[0]?.value;
-    result.set(key, {raw: value ? source.slice(value.start, value.end) : null, value: value ? stringValue(value) : null});
+    const fields = entry.value.type === 'ObjectExpression'
+      ? entry.value.properties.filter(field => nameOf(field) === 'button') : [];
+    const values = fields.map(({value}) => ({
+      raw: source.slice(value.start, value.end),
+      text: stringValue(value),
+    }));
+    // Keep every occurrence so a duplicate cannot hide another finding.
+    if (!result.has(key)) result.set(key, []);
+    result.get(key).push({line: entry.key.loc.start.line, values});
   }
   return result;
+}
+
+function containsBase64(text) {
+  // Include image data inside SVG, CSS URLs and standalone data URLs.
+  const normalized = text.replace(/&#(?:x([\da-f]+)|(\d+));|%([\da-f]{2})/gi,
+    (match, hex, decimal, percent) => {
+      const code = decimal ? Number(decimal) : parseInt(hex ?? percent, 16);
+      return code < 128 ? String.fromCharCode(code) : match;
+    }).replace(/\s/g, '');
+  if (/data:[^,"'<>]*;base64,/i.test(normalized)) return true;
+
+  // A bare Base64 SVG can also be supplied without a data URL prefix.
+  if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(normalized)) return false;
+  return /<svg(?=[\s/>])/i.test(Buffer.from(normalized, 'base64').toString('utf8'));
 }
 
 export function inspect(before, after) {
   const failures = [], plaintext = [], oversized = [];
   let checked = 0;
-  for (const [key, button] of after) {
-    if (before.get(key)?.raw === button.raw) continue;
-    checked++;
-    if (!button.value?.trim()) {
-      failures.push(key);
-    } else if (/<svg(?=[\s/>])/i.test(button.value.replace(/<!--[\s\S]*?-->/g, ''))) {
-      const size = Array.from(button.value).length;
-      if (size >= 3000) oversized.push({key, size});
-    } else if (!/<[a-z][\w:-]*(?=[\s/>])/i.test(button.value)) {
-      plaintext.push({key, label: button.value});
+  for (const [key, entries] of after) {
+    const previous = before.get(key);
+    if (entries.length === 1 && previous?.length === 1) {
+      const oldValues = previous[0].values;
+      const values = entries[0].values;
+      if (values.length <= 1 && oldValues.length === values.length && oldValues[0]?.raw === values[0]?.raw) continue;
+    }
+    const name = inline(key);
+    if (entries.length > 1) {
+      const lines = entries.map(entry => entry.line).join(', ');
+      failures.push('The launcher key ' + name + ' appears more than once in `launcher-buttons.js` (lines ' + lines + '). Please ensure each launcher has a unique key. Check whether an existing launcher was accidentally renamed.');
+    }
+    for (const {line, values} of entries) {
+      checked++;
+      const where = entries.length > 1 ? name + ' (line ' + line + ')' : name;
+      if (values.length > 1) failures.push(where + ' has multiple `button` fields. Please keep just one.');
+      if (!values.length || values.some(value => !value.text?.trim())) {
+        failures.push(where + ' needs a non-empty `button` value. Please add a lightweight SVG or a short text label.');
+      }
+      for (const {text} of values) {
+        if (!text?.trim()) continue;
+        const markup = text.replace(/<!--[\s\S]*?-->/g, '');
+        const encoded = containsBase64(text);
+        if (encoded) {
+          failures.push(where + ' contains Base64-encoded artwork. Please replace it with a lightweight inline SVG made from vector paths or shapes. A short text label is also welcome.');
+        }
+        if (/<svg(?=[\s/>])/i.test(markup)) {
+          const size = Array.from(text).length;
+          if (size >= 3000) oversized.push({key, size});
+        } else if (!encoded && !/<[a-z][\w:-]*(?=[\s/>])/i.test(text)) {
+          plaintext.push({key, label: text});
+        }
+      }
     }
   }
   return {checked, failures, plaintext, oversized};
@@ -68,7 +109,7 @@ export function feedback({checked, failures, plaintext, oversized}) {
   const lines = [];
   if (failures.length) {
     lines.push('### Needs a fix', '');
-    for (const key of failures) lines.push('- ' + inline(key) + ' needs a non-empty `button` value. Please add a lightweight SVG or a short text label.');
+    for (const message of failures) lines.push('- ' + message);
   }
   if (plaintext.length || oversized.length) {
     lines.push('', '### Suggestions', '');
