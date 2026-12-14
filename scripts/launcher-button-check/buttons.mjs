@@ -31,7 +31,8 @@ export function buttons(source) {
     const key = nameOf(entry);
     const fields = entry.value.type === 'ObjectExpression'
       ? entry.value.properties.filter(field => nameOf(field) === 'button') : [];
-    const values = fields.map(({value}) => ({
+    const values = fields.map(({key, value}) => ({
+      line: key.loc.start.line,
       raw: source.slice(value.start, value.end),
       text: stringValue(value),
     }));
@@ -56,6 +57,13 @@ function containsBase64(text) {
   return /<svg(?=[\s/>])/i.test(Buffer.from(normalized, 'base64').toString('utf8'));
 }
 
+// Titles are fixed strings. Keep untrusted PR text inside a single command message.
+function annotate(level, line, title, message) {
+  if (process.env.GITHUB_ACTIONS !== 'true') return;
+  const safe = message.replace(/[\p{Cc}\u2028\u2029]/gu, ' ').replaceAll('%', '%25');
+  console.log(`::${level} file=dist/launcher-buttons.js,line=${line},title=${title}::${safe}`);
+}
+
 export function inspect(before, after) {
   const failures = [], plaintext = [], oversized = [];
   let checked = 0;
@@ -67,29 +75,51 @@ export function inspect(before, after) {
       if (values.length <= 1 && oldValues.length === values.length && oldValues[0]?.raw === values[0]?.raw) continue;
     }
     const name = inline(key);
+    const launcher = Array.from(key).slice(0, 150).join('');
     if (entries.length > 1) {
       const lines = entries.map(entry => entry.line).join(', ');
+      for (const duplicate of entries.slice(1)) {
+        annotate('error', duplicate.line, 'Duplicate launcher key',
+          `The launcher key "${launcher}" was previously defined on line ${entries[0].line}. Please give each launcher a unique key.`);
+      }
       failures.push('The launcher key ' + name + ' appears more than once in `launcher-buttons.js` (lines ' + lines + '). Please ensure each launcher has a unique key. Check whether an existing launcher was accidentally renamed.');
     }
     for (const {line, values} of entries) {
       checked++;
       const where = entries.length > 1 ? name + ' (line ' + line + ')' : name;
-      if (values.length > 1) failures.push(where + ' has multiple `button` fields. Please keep just one.');
-      if (!values.length || values.some(value => !value.text?.trim())) {
+      if (values.length > 1) {
+        failures.push(where + ' has multiple `button` fields. Please keep just one.');
+        for (const duplicate of values.slice(1)) {
+          annotate('error', duplicate.line, 'Duplicate button field',
+            `"${launcher}" already has a button field on line ${values[0].line}. Please keep just one.`);
+        }
+      }
+      const invalid = values.find(value => !value.text?.trim());
+      if (!values.length || invalid) {
+        annotate('error', invalid?.line ?? line, 'Missing or invalid button',
+          `"${launcher}" needs a non-empty button value. Please add a lightweight SVG or a short text label.`);
         failures.push(where + ' needs a non-empty `button` value. Please add a lightweight SVG or a short text label.');
       }
-      for (const {text} of values) {
+      for (const {text, line: buttonLine} of values) {
         if (!text?.trim()) continue;
         const markup = text.replace(/<!--[\s\S]*?-->/g, '');
         const encoded = containsBase64(text);
         if (encoded) {
+          annotate('error', buttonLine, 'Base64-encoded artwork detected',
+            `"${launcher}" contains Base64-encoded artwork. Please use an inline vector SVG or a short text label.`);
           failures.push(where + ' contains Base64-encoded artwork. Please replace it with a lightweight inline SVG made from vector paths or shapes. A short text label is also welcome.');
         }
         if (/<svg(?=[\s/>])/i.test(markup)) {
           const size = Array.from(text).length;
-          if (size >= 3000) oversized.push({key, size});
+          if (size >= 3000) {
+            oversized.push({key, size});
+            annotate('warning', buttonLine, 'SVG size recommendation',
+              `The SVG for "${launcher}" contains ${size.toLocaleString('en-US')} characters. We prefer fewer than 3,000 to keep Firemote lightweight.`);
+          }
         } else if (!encoded && !/<[a-z][\w:-]*(?=[\s/>])/i.test(text)) {
           plaintext.push({key, label: text});
+          annotate('warning', buttonLine, 'Plaintext button label',
+            `"${launcher}" uses a valid text label. Text can get clipped on other devices. Would you consider a lightweight SVG?`);
         }
       }
     }
