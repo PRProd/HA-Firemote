@@ -3105,6 +3105,49 @@ const launcherData = {
       },
    },
 
+     "fox-one": {
+      "button": '<svg xmlns="http://www.w3.org/2000/svg" width="290" height="235" viewBox="0 0 290 235" stroke="none" stroke-linecap="round" stroke-linejoin="round" fill="#fff" fill-rule="evenodd"><path d="M45.7 92V4.3h52.7l1.6 24H70.5v11.4h24v24H70.3V92H45.7m202.8-.3l-26.3-45.4 24-42h-26.4l-11 19-10.8-19h-27.2l24.4 42.2-26 45.2h26.5l12.7-22.2 12.7 22h27.3m-100-26v-35c0-4-3.5-7.6-7.4-7.6s-7 3.6-7 7.6v35c0 4 3.2 7.2 7 7.2s7.4-3 7.4-7zm-49-17.3C99.3 24.7 118 5.6 141 5.6a42 42 0 0 1 41.6 42.6A42 42 0 0 1 141 90.8c-23 0-41.7-19-41.7-42.6zm-95 119a62 62 0 0 1 62.4-62.4h155.8a62 62 0 0 1 62.4 62.4h0a62 62 0 0 1-62.4 62.4H66.6a62 62 0 0 1-62.4-62.4z" fill="#000"/><path d="M64.8 206.2c-12-2-22.5-11-25.3-21.7-.2-.5-.6-2-1-3.5-3-11.2-1.8-25.4 3.2-35.5 10.7-21.5 43-24 57.4-4.2 6.7 9.3 9.2 27 5.7 39.5-.8 3-1.6 5.6-2 6-.2.3-.6 1.2-1 2-6 13.2-21 20-37.2 17.4zm51.6-.6c-.5-.4-.6-2.8-.5-38.4v-38l9.6-.1h9.5l.7 1a34 34 0 0 1 .8 1.4l25.6 42.2c.2-.1.3-9.8.3-22.4v-22h8.6c7.6 0 8.7.1 9 .5a1744 1744 0 0 1-.4 76c-.4.4-1.7.5-9.4.5-10 0-9.4.2-11-3L134 161c-.3 0-.4 4.7-.5 22.4l-.1 22.4-8 .1c-6.2.1-8.4 0-8.8-.3zm77.3.1c-.1-.2-.3-59-.2-75.6v-1h25l25 .1.6 4.6c1.2 9.2 1.3 10.3 1 10.6a212 212 0 0 1-16.5.3l-16.5.4c-.3.3-.4 2.5-.3 7l.1 6.6 14.8.2 14.8.2.1 8 .1 8h-15l-15 .1v7.3 7.3l17 .2 17.2.2v.8a139 139 0 0 1-1.8 14.6 847 847 0 0 1-50.4.1zM77.5 189c3-1.5 4.6-3.4 6.3-7.6a74 74 0 0 0 0-28.5c-4.7-12.2-20.3-11.6-24.7 1-1 3-1.2 23.3-.2 26.3 3 8.7 11 12.5 18.6 8.8z"/></svg>',
+      "friendlyName": "Fox One: Live News, Sports, TV",
+      "className": "foxOneChannelButton",
+      "deviceFamily": ["amazon-fire", "apple-tv", "chromecast", "homatics", "nvidia-shield", "onn", "roku", "xiaomi"],
+      "amazon-fire": {
+          "appName": "com.fox.foxone",
+          "androidName": "com.fox.foxone",
+          "adbLaunchCommand": "adb shell am start -n com.fox.foxone/com.fox.foxone.ui.activity.MainActivity",
+      },
+      "apple-tv": {
+          "appName": "Fox One: Live News, Sports, TV",
+      },
+      "chromecast": {
+          "appName": "com.fox.foxone",
+          "androidName": "com.fox.foxone",
+          "adbLaunchCommand": "adb shell am start -n com.fox.foxone/com.fox.foxone.ui.activity.MainActivity",
+      },
+      "homatics": {
+          "appName": "com.fox.foxone",
+          "androidName": "com.fox.foxone",
+          "adbLaunchCommand": "adb shell am start -n com.fox.foxone/com.fox.foxone.ui.activity.MainActivity",
+      },
+      "nvidia-shield": {
+          "appName": "com.fox.foxone",
+          "androidName": "com.fox.foxone",
+          "adbLaunchCommand": "adb shell am start -n com.fox.foxone/com.fox.foxone.ui.activity.MainActivity",
+      },
+      "onn": {
+          "appName": "com.fox.foxone",
+          "androidName": "com.fox.foxone",
+          "adbLaunchCommand": "adb shell am start -n com.fox.foxone/com.fox.foxone.ui.activity.MainActivity",
+      },
+      "roku": {
+          "appName": "FOX One: Live News, Sports, TV",
+          "app-id": 808732,
+      },
+      "xiaomi": {
+          "appName": "com.fox.foxone",
+          "androidName": "com.fox.foxone",
+          "adbLaunchCommand": "adb shell am start -n com.fox.foxone/com.fox.foxone.ui.activity.MainActivity",
+      },
+   },
 
   "fox-sports": {
       "button": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 69 42" fill-rule="evenodd"><path d="M.66 28.347V0h17.207l.53 7.753H8.761v3.695h7.851v7.737H8.705v9.162H.66m66.275-.084l-8.61-14.707L66.147 0H57.53l-3.573 6.102L50.444 0H41.53l7.97 13.65-8.442 14.63 8.66-.004 4.133-7.164 4.177 7.151h8.908" fill="#fff"/><path d="M34.24 19.87V8.544c0-1.289-1.132-2.448-2.41-2.448-1.272 0-2.304 1.16-2.304 2.448l-.005 11.29c0 1.293 1.037 2.34 2.31 2.34s2.41-1.011 2.41-2.306zm-16.062-5.662c0-7.606 6.094-13.78 13.612-13.78 7.525 0 13.621 6.174 13.621 13.78 0 7.617-6.096 13.786-13.621 13.786-7.518 0-13.612-6.169-13.612-13.786zM0 40.651v-1.465l.755-.725H6.86l.23-.228V36.68l-.166-.168H1.257L0 35.267v-3.57l1.45-1.437h8.215v1.58l-.59.6H3.114l-.23.228v1.516l.166.163h5.655l1.256 1.25v3.618L8.514 40.65H0m18.579-5.359l.423-.418v-1.99l-.423-.419h-3.933v2.827h3.933zm-6.82-5.03h8.526l1.615 1.6v3.851l-1.615 1.603h-5.639v3.336h-2.887v-10.39zm18.469 7.957l.596-.58v-4.536l-.596-.587h-3.356l-.588.587v4.535l.588.581h3.356zm-6.815.835v-7.191l1.6-1.602h7.077l1.615 1.602v7.191l-1.615 1.598h-7.076l-1.601-1.598zm18.944-4.335l.41-.407v-1.515l-.41-.407h-3.885v2.329h3.885zM35.59 30.26h8.614l1.45 1.436v3.317l-1.384 1.373 1.821 4.265h-3.208l-1.356-3.769h-3.054v3.77H35.59V30.26zm14.37 2.408h-3.334V30.26h9.553v2.408h-3.333v7.983h-2.885v-7.983m7.775 8.269V39.47l.757-.725h6.104l.23-.227v-1.554l-.166-.167h-5.665l-1.26-1.246v-3.57l1.45-1.437h8.217v1.58l-.59.6h-5.958l-.231.228v1.516l.165.164h5.657l1.255 1.25V39.5l-1.45 1.437h-8.515" fill="#fff"/></svg>',
@@ -11332,6 +11375,10 @@ const launcherCSS = `
           }
 
           .foxNewsChannelButton {
+            background: #036;
+          }
+
+          .foxOneChannelButton {
             background: #036;
           }
 
