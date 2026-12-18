@@ -7724,6 +7724,11 @@ class FiremoteCard extends LitElement {
 
         // TV Button Click
         if(buttonID == 'tv-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the guide key (TV icon); the TV drops KEYCODE_TV from Android TV Remote, the real remote sends 4001
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4001'});
+            return;
+          }
           if(deviceFamily == 'chromecast' && hasATVAssociation) {
             _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_TV' });
             return;
