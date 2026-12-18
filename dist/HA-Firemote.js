@@ -33,7 +33,21 @@ const translationmap = new Map(Object.entries(rosettaStone));
 const appButtonMax = { "AF4":  6, "AF5":  6, "AF6":  6, "AFJTV": 6, "AFXF2": 6, "AR1": 10, "AR2":   8, "AR3":  8,
                        "CC1":  8, "CC2":  8, "CC3":  8, "NS2":   6, "ON1":   8, "ON2":  8, "RVRP": 10, "RHR": 10,
                        "RTR":  8, "RWR": 10, "RVR": 10, "RSR":  10, "XM1":  10, "XM2": 10, "HO1":   6, "HO2":  8,
-                       "HO3":  6, "HO4":  6, "AL1": appmap.size,  "AL2": appmap.size,};
+                       "HO3":  6, "HO4":  6, "RC923A": 12, "AL1": appmap.size,  "AL2": appmap.size,};
+
+
+// TCL RC923A: app keys come in rows of 3. Six (two rows) as on the real remote; app_launch_7 to 12 add a row each 3.
+function rc923aAppSlots(config) {
+  let last = 0;
+  for (let i = 1; i <= 12; i++) { if (config["app_launch_" + i]) last = i; }
+  return Math.max(6, Math.ceil(last / 3) * 3);
+}
+
+// Height the RC923A adds to its short body: each extra app row, and the real remote's long empty end (remote_length: original).
+function rc923aExtraHeight(config) {
+  const rows = rc923aAppSlots(config) / 3 - 2;
+  return rows * 52.8 + (config.remote_length === 'original' ? 140.8 : 0);
+}
 
 
 function deviceAttributeQuery(deviceAttribute, configvar){
@@ -246,6 +260,9 @@ class FiremoteCard extends LitElement {
       case "CC3":
         return calculateMasonryViewHeight(696.66, scale);
         break;
+      case "RC923A":
+        return calculateMasonryViewHeight(657 + rc923aExtraHeight(this._config), scale);
+        break;
       case "NS1":
       case "NS2":
         return calculateMasonryViewHeight(681.98, scale);
@@ -347,6 +364,12 @@ class FiremoteCard extends LitElement {
         return {
           grid_rows: calculateLayoutCellHeight(696.66, scale),
           grid_columns: calculateLayoutCellWidth(203.36, scale),
+        }
+        break;
+      case "RC923A":
+        return {
+          grid_rows: calculateLayoutCellHeight(657 + rc923aExtraHeight(this._config), scale),
+          grid_columns: calculateLayoutCellWidth(178, scale),
         }
         break;
       case "HO1":
@@ -920,6 +943,314 @@ class FiremoteCard extends LitElement {
 
           .chromecast-remote-body.CC3 {
             background: #e1d2cc;
+          }
+
+          /* TCL Google TV remote RC923A: near-black brushed body, black round keys */
+          .tcl-remote-body {
+            --tclKey: calc(var(--sz) * 2.4rem);
+            background:
+              linear-gradient(162deg, rgb(255 255 255 / 0%) 52%, rgb(255 255 255 / 4%) 70%, rgb(255 255 255 / 0%) 86%),
+              repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 calc(var(--sz) * 0.06rem), rgb(0 0 0 / 6%) calc(var(--sz) * 0.06rem) calc(var(--sz) * 0.19rem), rgb(255 255 255 / 1.5%) calc(var(--sz) * 0.19rem) calc(var(--sz) * 0.25rem)),
+              linear-gradient(90deg, #1c1d20 0%, #252629 22%, #2a2b2e 50%, #242528 78%, #1b1c1f 100%);
+            border-radius: calc(var(--sz) * 0.9rem) calc(var(--sz) * 0.9rem) calc(var(--sz) * 0.6rem) calc(var(--sz) * 0.6rem);
+            border: solid #151618 calc(var(--sz) * 0.06rem);
+            box-shadow: inset 0 calc(var(--sz) * 0.06rem) 0 rgb(255 255 255 / 9%), rgb(0 0 0 / 35%) 0 calc(var(--sz) * 0.2rem) calc(var(--sz) * 0.6rem);
+            width: calc(var(--sz) * 11.1rem);
+            box-sizing: border-box;
+            padding: calc(var(--sz) * 1.25rem) calc(var(--sz) * 0.6rem) calc(var(--sz) * 2.6rem) calc(var(--sz) * 0.6rem);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            justify-items: center;
+            align-items: center;
+            align-content: flex-start;
+            grid-row-gap: calc(var(--sz) * 0.5rem);
+          }
+
+          .tcl-remote-body .remote-button {
+            height: var(--tclKey);
+            width: var(--tclKey);
+            padding: 0;
+            border: solid #0b0b0c calc(var(--sz) * 0.06rem);
+            background: radial-gradient(circle at 50% 30%, #2c2d30 0%, #1b1c1e 60%, #131315 100%);
+            color: #ededed;
+            box-shadow: inset 0 calc(var(--sz) * 0.06rem) calc(var(--sz) * 0.06rem) rgb(255 255 255 / 10%), rgb(0 0 0 / 45%) 0 calc(var(--sz) * 0.12rem) calc(var(--sz) * 0.2rem);
+            --mdc-icon-size: calc(var(--sz) * 1.3rem);
+          }
+
+          .tcl-remote-body .remote-button:active {
+            background: #121214;
+            box-shadow: inset 0 calc(var(--sz) * 0.1rem) calc(var(--sz) * 0.25rem) rgb(0 0 0 / 60%);
+          }
+
+          .tcl-remote-body ha-icon {
+            color: #ededed;
+          }
+
+          .tcl-remote-body #power-button.remote-button {
+            height: var(--tclKey);
+            width: var(--tclKey);
+            margin-bottom: 0;
+          }
+
+          .tcl-remote-body #power-button ha-icon {
+            color: #e8352e;
+          }
+
+          /* The real power key is red; the on and off state glow stays red, not the yellow of other remotes */
+          .tcl-remote-body #power-button.litbutton ha-icon {
+            color: #ff3b30 !important;
+            filter: drop-shadow(0 0 calc(var(--sz) * 0.25rem) rgb(255 59 48 / 70%));
+          }
+
+          .tcl-remote-body #power-button.dimlitbutton ha-icon {
+            color: #e8352e !important;
+          }
+
+          .tcl-remote-body .tclMicHoles {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: calc(var(--sz) * 0.2rem);
+            justify-self: end;
+            align-self: start;
+            margin-top: calc(var(--sz) * 0.1rem);
+          }
+
+          .tcl-remote-body .tclMicHoles span {
+            width: calc(var(--sz) * 0.16rem);
+            height: calc(var(--sz) * 0.16rem);
+            border-radius: 100%;
+            background: #0b0b0c;
+            box-shadow: 0 calc(var(--sz) * 0.03rem) 0 rgb(255 255 255 / 12%);
+          }
+
+          .tcl-remote-body .tclIrWindow {
+            width: calc(var(--sz) * 0.3rem);
+            height: calc(var(--sz) * 0.3rem);
+            border-radius: 100%;
+            background: #0b0b0c;
+            box-shadow: 0 calc(var(--sz) * 0.03rem) 0 rgb(255 255 255 / 10%);
+            align-self: start;
+            display: grid;
+          }
+
+          .tcl-remote-body .activityLight {
+            border-radius: 100%;
+            background: #ff3b30;
+            box-shadow: #ff3b30 0 0 calc(var(--sz) * 0.4rem) calc(var(--sz) * 0.05rem);
+            opacity: 0;
+          }
+
+          .tcl-remote-body .dpadContainer {
+            grid-column: 1 / 4;
+            width: calc(var(--sz) * 8rem);
+            height: calc(var(--sz) * 8rem);
+            margin: calc(var(--sz) * 0.1rem) 0;
+            display: block;
+            position: relative;
+            border-radius: 100%;
+            background: #19191b;
+            box-shadow: inset 0 calc(var(--sz) * 0.08rem) calc(var(--sz) * 0.1rem) rgb(255 255 255 / 9%), rgb(0 0 0 / 50%) 0 calc(var(--sz) * 0.15rem) calc(var(--sz) * 0.35rem);
+          }
+
+          .tcl-remote-body .directionButtonContainer {
+            position: absolute;
+            inset: 0;
+            border: solid #0b0b0c calc(var(--sz) * 0.06rem);
+            box-shadow: none;
+            grid-template-columns: 1fr 1fr;
+          }
+
+          .tcl-remote-body .dpadbutton {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, #222326 0%, #1a1b1d 70%);
+            outline: none;
+          }
+
+          .tcl-remote-body .dpadbutton:active {
+            background: #111113;
+          }
+
+          .tcl-remote-body .centerbutton {
+            width: calc(var(--sz) * 3.75rem);
+            height: calc(var(--sz) * 3.75rem);
+            margin: 0;
+            top: calc(50% - var(--sz) * 1.875rem);
+            left: calc(50% - var(--sz) * 1.875rem);
+            border: solid #0b0b0c calc(var(--sz) * 0.06rem);
+            background: radial-gradient(circle at 50% 35%, #232427 0%, #18191b 75%);
+            box-shadow: rgb(0 0 0 / 55%) 0 0 calc(var(--sz) * 0.3rem), inset 0 calc(var(--sz) * 0.06rem) calc(var(--sz) * 0.06rem) rgb(255 255 255 / 8%);
+          }
+
+          .tcl-remote-body .centerbutton:active {
+            transform: none;
+            background: #111113;
+          }
+
+          .tcl-remote-body .tclMicButton {
+            grid-row: span 2;
+          }
+
+          .tcl-remote-body .tclMicIcon {
+            width: calc(var(--sz) * 1.35rem);
+            height: calc(var(--sz) * 1.35rem);
+            pointer-events: none;
+          }
+
+          .tcl-remote-body .tclRockerLabel {
+            color: #d4d4d4;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: calc(var(--sz) * 0.55rem);
+            font-weight: 700;
+            letter-spacing: calc(var(--sz) * 0.03rem);
+            line-height: 1;
+            margin: calc(var(--sz) * -0.25rem) 0 calc(var(--sz) * -0.3rem) 0;
+          }
+
+          .tcl-remote-body .tclRocker {
+            grid-row: span 2;
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            width: var(--tclKey);
+            height: calc(var(--sz) * 5.4rem);
+            border-radius: calc(var(--sz) * 1.2rem);
+            overflow: hidden;
+            border: solid #0b0b0c calc(var(--sz) * 0.06rem);
+            background: radial-gradient(ellipse at 50% 30%, #2a2b2e 0%, #1a1b1d 65%, #141416 100%);
+            box-shadow: inset 0 calc(var(--sz) * 0.06rem) calc(var(--sz) * 0.06rem) rgb(255 255 255 / 10%), rgb(0 0 0 / 45%) 0 calc(var(--sz) * 0.12rem) calc(var(--sz) * 0.2rem);
+          }
+
+          .tcl-remote-body .tclRocker .remote-button {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+          }
+
+          .tcl-remote-body .tclRocker .remote-button:active {
+            background: rgb(0 0 0 / 35%);
+          }
+
+          .tcl-remote-body .tclKeypadButton {
+            align-content: center;
+            justify-items: center;
+            row-gap: calc(var(--sz) * 0.12rem);
+          }
+
+          .tcl-remote-body .tclKeypadText {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: calc(var(--sz) * 0.72rem);
+            font-weight: 700;
+            color: #f2f2f2;
+            line-height: 1;
+            pointer-events: none;
+          }
+
+          .tcl-remote-body .tclKeypadDots {
+            display: flex;
+            gap: calc(var(--sz) * 0.12rem);
+            pointer-events: none;
+          }
+
+          .tcl-remote-body .tclKeypadDots i {
+            width: calc(var(--sz) * 0.17rem);
+            height: calc(var(--sz) * 0.17rem);
+            border-radius: 100%;
+            background: #ea4335;
+          }
+
+          .tcl-remote-body .tclKeypadDots i:nth-child(2) { background: #34a853; }
+          .tcl-remote-body .tclKeypadDots i:nth-child(3) { background: #fbbc05; }
+          .tcl-remote-body .tclKeypadDots i:nth-child(4) { background: #4285f4; }
+
+          .tcl-remote-body .tclAppsGrid {
+            grid-column: 1 / 4;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            justify-items: center;
+            grid-row-gap: calc(var(--sz) * 0.9rem);
+            margin-top: calc(var(--sz) * 0.55rem);
+          }
+
+          .tcl-remote-body .srcButton,
+          .tcl-remote-body .srcButtonPlaceholder {
+            height: var(--tclKey);
+            width: var(--tclKey);
+            padding: 0;
+            border-radius: 100%;
+            border: solid #0b0b0c calc(var(--sz) * 0.06rem);
+            background: radial-gradient(circle at 50% 30%, #2c2d30 0%, #1b1c1e 60%, #131315 100%);
+            box-shadow: inset 0 calc(var(--sz) * 0.06rem) calc(var(--sz) * 0.06rem) rgb(255 255 255 / 10%), rgb(0 0 0 / 45%) 0 calc(var(--sz) * 0.12rem) calc(var(--sz) * 0.2rem);
+            filter: none;
+            font-size: calc(var(--sz) * 0.6rem);
+            overflow: hidden;
+            box-sizing: border-box;
+          }
+
+          .tcl-remote-body .srcButton {
+            position: relative;
+            display: grid;
+            place-items: center;
+          }
+
+          /* Custom launchers: the colour fills the round key and the logo sits inside it, never cut off */
+          .tcl-remote-body .customLauncherBackground {
+            transform: none;
+            inset: 0;
+            border-radius: 100%;
+          }
+
+          .tcl-remote-body .customLauncherImg {
+            position: relative;
+            max-width: 66%;
+            max-height: 66%;
+            object-fit: contain;
+          }
+
+          .tcl-remote-body .customLauncherIcon {
+            position: relative;
+            z-index: 2;
+            --mdc-icon-size: calc(var(--sz) * 1.3rem);
+          }
+
+          .tcl-remote-body .srcButton svg {
+            max-width: calc(var(--sz) * 2.05rem);
+            max-height: calc(var(--sz) * 1.45rem);
+          }
+
+          .tcl-remote-body .srcButton svg path:not([fill]) {
+            fill: #fff;
+          }
+
+          .tcl-remote-body .srcButton:active {
+            filter: brightness(80%);
+          }
+
+          .tcl-remote-body .tclLogo {
+            grid-column: 1 / 4;
+            margin-top: calc(var(--sz) * 2.4rem);
+            font-family: "Arial Black", Arial, Helvetica, sans-serif;
+            font-weight: 900;
+            font-size: calc(var(--sz) * 0.8rem);
+            letter-spacing: calc(var(--sz) * 0.04rem);
+            color: #a7a8ac;
+            text-shadow: 0 calc(var(--sz) * 0.04rem) 0 rgb(0 0 0 / 60%);
+            user-select: none;
+          }
+
+          .tcl-remote-body.fullLength .tclLogo {
+            margin-top: calc(var(--sz) * 11.2rem);
+          }
+
+          .tcl-remote-body .deviceNameTop,
+          .tcl-remote-body .deviceNameBottom {
+            grid-column: 1 / 4;
+            margin: calc(var(--sz) * 0.3rem) 0;
+            height: unset;
+            display: block;
           }
 
           .apple-remote-body {
@@ -3638,6 +3969,16 @@ class FiremoteCard extends LitElement {
             appLaunchButtons.set("confBtn2", config.app_launch_2 || 'netflix');
             buttonStyle = 'button-round';
         }
+        else if(['RC923A'].includes(displayedRemote)) {
+            // The six app keys of the real remote; app_launch_1 to 6 swap any of them
+            appLaunchButtons.set("confBtn1", config.app_launch_1 || 'netflix');
+            appLaunchButtons.set("confBtn2", config.app_launch_2 || 'prime-video');
+            appLaunchButtons.set("confBtn3", config.app_launch_3 || 'youtube');
+            appLaunchButtons.set("confBtn4", config.app_launch_4 || 'apple-tv');
+            appLaunchButtons.set("confBtn5", config.app_launch_5 || 'tcl-tv-plus');
+            appLaunchButtons.set("confBtn6", config.app_launch_6 || 'disney-plus');
+            buttonStyle = 'button-round';
+        }
         else if(['NS1', 'NS2', 'nvidia-shield'].includes(displayedRemote)) {
             appLaunchButtons.set("confBtn1", config.app_launch_1 || 'netflix');
         }
@@ -3690,10 +4031,14 @@ class FiremoteCard extends LitElement {
 
 
         // Return button HTML
-        if(['CC1', 'CC2', 'CC3', 'AR1', 'AR2', 'AR3'].includes(config.defaultRemoteStyle_override) || (['apple-tv', 'chromecast'].includes(config.device_family) && !(config.defaultRemoteStyle_override))) {
+        if(['CC1', 'CC2', 'CC3', 'AR1', 'AR2', 'AR3', 'RC923A'].includes(config.defaultRemoteStyle_override) || (['apple-tv', 'chromecast'].includes(config.device_family) && !(config.defaultRemoteStyle_override))) {
           return html `
             ${ Array.from(appLaunchButtons.keys()).map(key => {
               var val = appLaunchButtons.get(key);
+              if(!val && displayedRemote == 'RC923A') {
+                // keep the empty slot so the other app buttons stay where the real remote has them
+                return html `<div class="srcButtonPlaceholder"></div>`;
+              }
               if(val) {
                   return html `<button class="srcButton ${getAppButtonData(config, val, 'className')} ${getAppButtonData(config, val, 'active')} ${showHide(val)}" id="${val}-button" @click=${e.buttonDown}>
                                  ${unsafeHTML(getAppButtonData(config, val, buttonStyle) || getAppButtonData(config, val, 'button'))}
@@ -5400,6 +5745,108 @@ class FiremoteCard extends LitElement {
     }
 
 
+    // Render TCL Google TV remote RC923A
+    if ( getDeviceAttribute('defaultRemoteStyle') == 'RC923A' ) {
+    return html`
+      <ha-card>
+
+      ${cssVars}
+
+      <div class="tcl-remote-body RC923A ${this._config.remote_length === 'original' ? 'fullLength' : ''}">
+          ${drawDeviceName(this, this._config, 'top')}
+
+          <button class="remote-button" id="mute-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:volume-off"></ha-icon>
+          </button>
+          <div class="tclMicHoles"><span></span><span></span><span></span><span></span></div>
+          <button class="remote-button${powerStatusClass}" id="power-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:power"></ha-icon>
+          </button>
+
+          <button class="remote-button" id="input-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:import"></ha-icon>
+          </button>
+          <div class="tclIrWindow"><div class="activityLight"></div></div>
+          <button class="remote-button" id="hamburger-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:menu"></ha-icon>
+          </button>
+
+          <div class="dpadContainer">
+            <button class="centerbutton" id="center-button" @pointerdown=${this.buttonDown}> </button>
+            <div class="directionButtonContainer">
+              <button class="dpadbutton" id="up-button" @pointerdown=${this.buttonDown}></button>
+              <button class="dpadbutton" id="right-button" @pointerdown=${this.buttonDown}></button>
+              <button class="dpadbutton" id="left-button" @pointerdown=${this.buttonDown}></button>
+              <button class="dpadbutton" id="down-button" @pointerdown=${this.buttonDown}></button>
+            </div>
+          </div>
+
+          <button class="remote-button" id="back-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:arrow-left"></ha-icon>
+          </button>
+          <button class="remote-button tclMicButton" id="voice-button" @pointerdown=${this.buttonDown}>
+            <svg class="tclMicIcon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8.6" y="2" width="6.8" height="12" rx="3.4" fill="#4285f4"></rect>
+              <path d="M12 2a3.4 3.4 0 0 1 3.4 3.4V9H12z" fill="#ea4335"></path>
+              <path d="M5.6 11.2a6.4 6.4 0 0 0 6.4 6.4" fill="none" stroke="#fbbc05" stroke-width="1.8" stroke-linecap="round"></path>
+              <path d="M18.4 11.2a6.4 6.4 0 0 1-6.4 6.4" fill="none" stroke="#34a853" stroke-width="1.8" stroke-linecap="round"></path>
+              <path d="M12 17.6V21.5" fill="none" stroke="#34a853" stroke-width="1.8" stroke-linecap="round"></path>
+            </svg>
+          </button>
+          <button class="remote-button${homeStatusClass}" id="home-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:home"></ha-icon>
+          </button>
+          <button class="remote-button" id="settings-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:cog"></ha-icon>
+          </button>
+          <button class="remote-button" id="tv-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:television-classic"></ha-icon>
+          </button>
+
+          <div class="tclRockerLabel">VOL</div>
+          <div></div>
+          <div class="tclRockerLabel">CH</div>
+
+          <div class="tclRocker">
+            <button class="remote-button" id="volume-up-button" @pointerdown=${this.buttonDown}>
+              <ha-icon icon="mdi:plus"></ha-icon>
+            </button>
+            <button class="remote-button" id="volume-down-button" @pointerdown=${this.buttonDown}>
+              <ha-icon icon="mdi:minus"></ha-icon>
+            </button>
+          </div>
+          <button class="remote-button tclKeypadButton" id="keypad-button" @pointerdown=${this.buttonDown}>
+            <span class="tclKeypadText">123</span>
+            <span class="tclKeypadDots"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <div class="tclRocker">
+            <button class="remote-button" id="channel-up-button" @pointerdown=${this.buttonDown}>
+              <ha-icon icon="mdi:chevron-up"></ha-icon>
+            </button>
+            <button class="remote-button" id="channel-down-button" @pointerdown=${this.buttonDown}>
+              <ha-icon icon="mdi:chevron-down"></ha-icon>
+            </button>
+          </div>
+          <button class="remote-button" id="info-button" @pointerdown=${this.buttonDown}>
+            <ha-icon icon="mdi:information-outline"></ha-icon>
+          </button>
+
+          <div class="tclAppsGrid">
+            ${drawAppLaunchButtons(this, this._config, 3, rc923aAppSlots(this._config))}
+          </div>
+
+          <div class="tclLogo">TCL</div>
+
+          ${drawDeviceName(this, this._config, 'bottom')}
+          ${drawFiremoteVersionNumber(this, this._config)}
+
+      </div>
+
+      </ha-card>
+    `;
+    }
+
+
     // Render Apple TV Remote - Style 1
     if ( getDeviceAttribute('defaultRemoteStyle') == 'AR1' ) {
     return html`
@@ -6707,6 +7154,11 @@ class FiremoteCard extends LitElement {
 
         // Hamburger Button Click
         if(buttonID == 'hamburger-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4514'});
+            return;
+          }
           if(['apple-tv', 'roku', 'onn'].includes(deviceFamily)) {
             unsupportedButton();
             return;
@@ -7133,6 +7585,11 @@ class FiremoteCard extends LitElement {
 
         // Channel Up Button Click
         if(buttonID == 'channel-up-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): channel keys through the Android TV Remote integration
+          if(deviceType == 'tcl-google-tv' && hasATVAssociation) {
+            _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_CHANNEL_UP' });
+            return;
+          }
           if(['apple-tv', 'chromecast', 'nvidia-shield', 'xiaomi'].includes(deviceFamily)) {
             unsupportedButton();
             return;
@@ -7157,6 +7614,17 @@ class FiremoteCard extends LitElement {
         if(buttonID == 'channel-up-button' && actionType == 'hold') {
           // No special behaviors noticed for this with onn.
           // Button does not exist for Apple TV, Chromecast, Homatics, NVIDIA Shield, or Xiaomi - so no hold behaviors are emulated
+          // TCL Google TV (RC923A): repeat the key through the Android TV Remote integration while held
+          if(deviceType == 'tcl-google-tv' && hasATVAssociation) {
+            clicked.target.addEventListener("pointerup", rls, true);
+            let rpt = setInterval( function() {
+              _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_CHANNEL_UP' });
+                  }, 250);
+            function rls() {
+              clearInterval(rpt);
+            }
+            return;
+          }
           if(['onn', 'apple-tv', 'chromecast', 'homatics', 'nvidia-shield', 'xiaomi'].includes(deviceFamily)) {
             return;
           }
@@ -7197,6 +7665,11 @@ class FiremoteCard extends LitElement {
 
         // Channel Down Button Click
         if(buttonID == 'channel-down-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): channel keys through the Android TV Remote integration
+          if(deviceType == 'tcl-google-tv' && hasATVAssociation) {
+            _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_CHANNEL_DOWN' });
+            return;
+          }
           if(['apple-tv', 'chromecast', 'nvidia-shield', 'xiaomi'].includes(deviceFamily)) {
             unsupportedButton();
             return;
@@ -7221,6 +7694,17 @@ class FiremoteCard extends LitElement {
         if(buttonID == 'channel-down-button' && actionType == 'hold') {
           // No special behaviors noticed for this with onn.
           // Button does not exist for Apple TV, Chromecast, NVIDIA Shield, or Xiaomi - so no hold behaviors are emulated
+          // TCL Google TV (RC923A): repeat the key through the Android TV Remote integration while held
+          if(deviceType == 'tcl-google-tv' && hasATVAssociation) {
+            clicked.target.addEventListener("pointerup", rls, true);
+            let rpt = setInterval( function() {
+              _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_CHANNEL_DOWN' });
+                  }, 250);
+            function rls() {
+              clearInterval(rpt);
+            }
+            return;
+          }
           if(['onn', 'apple-tv', 'chromecast', 'homatics', 'nvidia-shield', 'xiaomi'].includes(deviceFamily)) {
             return;
           }
@@ -7261,6 +7745,11 @@ class FiremoteCard extends LitElement {
 
         // TV Button Click
         if(buttonID == 'tv-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the guide key (TV icon); the TV drops KEYCODE_TV from Android TV Remote, the real remote sends 4001
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4001'});
+            return;
+          }
           if(['apple-tv', 'roku', 'nvidia-shield'].includes(deviceFamily)) {
             unsupportedButton();
             return;
@@ -7292,6 +7781,11 @@ class FiremoteCard extends LitElement {
 
         // Settings Button Click
         if(buttonID == 'settings-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_SETTINGS'});
+            return;
+          }
           if(['roku', 'nvidia-shield'].includes(deviceFamily)) {
             unsupportedButton();
             return;
@@ -7430,6 +7924,11 @@ class FiremoteCard extends LitElement {
 
         // Info Button Click
         if(buttonID == 'info-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_INFO'});
+            return;
+          }
           if(!(['homatics'].includes(deviceFamily))) {
             unsupportedButton();
           }
@@ -7805,6 +8304,24 @@ class FiremoteCard extends LitElement {
 
 
 
+        // 123 (on-screen number pad) Button Click
+        if(buttonID == 'keypad-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): a TCL-only key the Android TV Remote integration cannot send, so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4056'});
+            return;
+          }
+          unsupportedButton();
+          return;
+        }
+        // 123 Button Hold
+        if(buttonID == 'keypad-button' && actionType == 'hold') {
+          // no special behaviors known for this
+          return;
+        }
+
+
+
         // Sleep Button Click
         if(buttonID == 'sleep-button' && actionType == 'click') {
           if(deviceFamily == 'roku') {
@@ -7844,6 +8361,11 @@ class FiremoteCard extends LitElement {
 
         // Input Button Click
         if(buttonID == 'input-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_TV_INPUT'});
+            return;
+          }
           if(['apple-tv', 'roku'].includes(deviceFamily)) {
             unsupportedButton();
           }
@@ -8504,6 +9026,7 @@ class FiremoteCardEditor extends LitElement {
           <option value="CC1">Chromecast (snow)</option>
           <option value="CC2">Chromecast (sky)</option>
           <option value="CC3">Chromecast (sunrise)</option>
+          <option value="RC923A">TCL Google TV (RC923A)</option>
           <option value="HO1">Homatics ${this.translateToUsrLang('style')} 1</option>
           <option value="HO2">Homatics ${this.translateToUsrLang('style')} 2</option>
           <option value="HO3">Homatics ${this.translateToUsrLang('style')} 3</option>

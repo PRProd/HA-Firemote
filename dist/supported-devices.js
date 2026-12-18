@@ -249,6 +249,12 @@ const devices = {
         "defaultRemoteStyle": "CC1",
         "hdmiInputs": 0,
       },
+      "tcl-google-tv": {
+        "supported": true,
+        "friendlyName": "TCL Google TV (RC923A remote)",
+        "defaultRemoteStyle": "RC923A",
+        "hdmiInputs": 4,
+      },
 
     }
 
