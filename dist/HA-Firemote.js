@@ -3969,11 +3969,12 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
             buttonStyle = 'button-round';
         }
         else if(['RC923A'].includes(displayedRemote)) {
-            // Slot 5 is TCL TV+ on the real remote: no launcher exists for it, so it stays empty unless configured
+            // The six app keys of the real remote; app_launch_1 to 6 swap any of them
             appLaunchButtons.set("confBtn1", config.app_launch_1 || 'netflix');
             appLaunchButtons.set("confBtn2", config.app_launch_2 || 'prime-video');
             appLaunchButtons.set("confBtn3", config.app_launch_3 || 'youtube');
             appLaunchButtons.set("confBtn4", config.app_launch_4 || 'apple-tv');
+            appLaunchButtons.set("confBtn5", config.app_launch_5 || 'tcl-tv-plus');
             appLaunchButtons.set("confBtn6", config.app_launch_6 || 'disney-plus');
             buttonStyle = 'button-round';
         }
