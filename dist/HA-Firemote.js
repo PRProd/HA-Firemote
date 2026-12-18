@@ -982,6 +982,16 @@ class FiremoteCard extends LitElement {
             color: #e8352e;
           }
 
+          /* The real power key is red; the on and off state glow stays red, not the yellow of other remotes */
+          .tcl-remote-body #power-button.litbutton ha-icon {
+            color: #ff3b30 !important;
+            filter: drop-shadow(0 0 calc(var(--sz) * 0.25rem) rgb(255 59 48 / 70%));
+          }
+
+          .tcl-remote-body #power-button.dimlitbutton ha-icon {
+            color: #e8352e !important;
+          }
+
           .tcl-remote-body .tclMicHoles {
             display: grid;
             grid-template-columns: auto auto;
@@ -1164,13 +1174,35 @@ class FiremoteCard extends LitElement {
             box-sizing: border-box;
           }
 
-          .tcl-remote-body .srcButtonPlaceholder {
-            opacity: 0.55;
+          .tcl-remote-body .srcButton {
+            position: relative;
+            display: grid;
+            place-items: center;
+          }
+
+          /* Custom launchers: the colour fills the round key and the logo sits inside it, never cut off */
+          .tcl-remote-body .customLauncherBackground {
+            transform: none;
+            inset: 0;
+            border-radius: 100%;
+          }
+
+          .tcl-remote-body .customLauncherImg {
+            position: relative;
+            max-width: 66%;
+            max-height: 66%;
+            object-fit: contain;
+          }
+
+          .tcl-remote-body .customLauncherIcon {
+            position: relative;
+            z-index: 2;
+            --mdc-icon-size: calc(var(--sz) * 1.3rem);
           }
 
           .tcl-remote-body .srcButton svg {
-            max-width: calc(var(--sz) * 1.9rem);
-            max-height: calc(var(--sz) * 1.2rem);
+            max-width: calc(var(--sz) * 2.05rem);
+            max-height: calc(var(--sz) * 1.45rem);
           }
 
           .tcl-remote-body .srcButton svg path:not([fill]) {
