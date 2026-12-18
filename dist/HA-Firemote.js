@@ -33,7 +33,7 @@ const translationmap = new Map(Object.entries(rosettaStone));
 const appButtonMax = { "AF4":  6, "AF5":  6, "AF6":  6, "AFJTV": 6, "AFXF2": 6, "AR1": 10, "AR2":   8, "AR3":  8,
                        "CC1":  8, "CC2":  8, "CC3":  8, "NS2":   6, "ON1":   8, "ON2":  8, "RVRP": 10, "RHR": 10,
                        "RTR":  8, "RWR": 10, "RVR": 10, "RSR":  10, "XM1":  10, "XM2": 10, "HO1":   6, "HO2":  8,
-                       "HO3":  6, "HO4":  6, "RC923A": 6, "AL1": appmap.size,  "AL2": appmap.size,};
+                       "HO3":  6, "HO4":  6, "RC923A": 12, "AL1": appmap.size,  "AL2": appmap.size,};
 
 
 function deviceAttributeQuery(deviceAttribute, configvar){
@@ -247,7 +247,7 @@ class FiremoteCard extends LitElement {
         return calculateMasonryViewHeight(696.66, scale);
         break;
       case "RC923A":
-        return calculateMasonryViewHeight(657, scale);
+        return calculateMasonryViewHeight(657 + rc923aExtraHeight(this._config), scale);
         break;
       case "NS1":
       case "NS2":
@@ -354,7 +354,7 @@ class FiremoteCard extends LitElement {
         break;
       case "RC923A":
         return {
-          grid_rows: calculateLayoutCellHeight(657, scale),
+          grid_rows: calculateLayoutCellHeight(657 + rc923aExtraHeight(this._config), scale),
           grid_columns: calculateLayoutCellWidth(178, scale),
         }
         break;
@@ -1223,6 +1223,10 @@ class FiremoteCard extends LitElement {
             color: #2e2f32;
             text-shadow: 0 calc(var(--sz) * 0.05rem) 0 rgb(255 255 255 / 18%);
             user-select: none;
+          }
+
+          .tcl-remote-body.fullLength .tclLogo {
+            margin-top: calc(var(--sz) * 11.2rem);
           }
 
           .tcl-remote-body .deviceNameTop,
@@ -3910,7 +3914,20 @@ class FiremoteCard extends LitElement {
       }
     }
 
-    function drawAppLaunchButtons(e, config, cols=3, max=6) {
+    // TCL RC923A: app keys come in rows of 3. Six (two rows) as on the real remote; app_launch_7 to 12 add a row each 3.
+function rc923aAppSlots(config) {
+  let last = 0;
+  for (let i = 1; i <= 12; i++) { if (config["app_launch_" + i]) last = i; }
+  return Math.max(6, Math.ceil(last / 3) * 3);
+}
+
+// Height the RC923A adds to its short body: each extra app row, and the real remote's long empty end (remote_length: original).
+function rc923aExtraHeight(config) {
+  const rows = rc923aAppSlots(config) / 3 - 2;
+  return rows * 52.8 + (config.remote_length === 'original' ? 140.8 : 0);
+}
+
+function drawAppLaunchButtons(e, config, cols=3, max=6) {
         var spanclass = "three-col-span afappsgrid";
         if(cols == 2) {
           spanclass = "two-col-span nsappsgrid";
@@ -5731,7 +5748,7 @@ class FiremoteCard extends LitElement {
 
       ${cssVars}
 
-      <div class="tcl-remote-body RC923A">
+      <div class="tcl-remote-body RC923A ${this._config.remote_length === 'original' ? 'fullLength' : ''}">
           ${drawDeviceName(this, this._config, 'top')}
 
           <button class="remote-button" id="mute-button" @pointerdown=${this.buttonDown}>
@@ -5811,7 +5828,7 @@ class FiremoteCard extends LitElement {
           </button>
 
           <div class="tclAppsGrid">
-            ${drawAppLaunchButtons(this, this._config, 3, appButtonMax['RC923A'])}
+            ${drawAppLaunchButtons(this, this._config, 3, rc923aAppSlots(this._config))}
           </div>
 
           <div class="tclLogo">TCL</div>
