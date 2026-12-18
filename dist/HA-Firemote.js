@@ -247,7 +247,7 @@ class FiremoteCard extends LitElement {
         return calculateMasonryViewHeight(696.66, scale);
         break;
       case "RC923A":
-        return calculateMasonryViewHeight(798, scale);
+        return calculateMasonryViewHeight(657, scale);
         break;
       case "NS1":
       case "NS2":
@@ -354,7 +354,7 @@ class FiremoteCard extends LitElement {
         break;
       case "RC923A":
         return {
-          grid_rows: calculateLayoutCellHeight(798, scale),
+          grid_rows: calculateLayoutCellHeight(657, scale),
           grid_columns: calculateLayoutCellWidth(178, scale),
         }
         break;
@@ -1215,7 +1215,7 @@ class FiremoteCard extends LitElement {
 
           .tcl-remote-body .tclLogo {
             grid-column: 1 / 4;
-            margin-top: calc(var(--sz) * 11.2rem);
+            margin-top: calc(var(--sz) * 2.4rem);
             font-family: "Arial Black", Arial, Helvetica, sans-serif;
             font-weight: 900;
             font-size: calc(var(--sz) * 0.8rem);
