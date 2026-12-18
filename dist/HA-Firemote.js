@@ -7133,6 +7133,11 @@ class FiremoteCard extends LitElement {
 
         // Hamburger Button Click
         if(buttonID == 'hamburger-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4514'});
+            return;
+          }
           if(deviceFamily == 'chromecast' && hasATVAssociation) {
             _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_MENU' });
             return;
@@ -7754,6 +7759,11 @@ class FiremoteCard extends LitElement {
 
         // Settings Button Click
         if(buttonID == 'settings-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_SETTINGS'});
+            return;
+          }
           if(deviceFamily == 'chromecast' && hasATVAssociation) {
             _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_SETTINGS' });
             return;
@@ -7896,6 +7906,11 @@ class FiremoteCard extends LitElement {
 
         // Info Button Click
         if(buttonID == 'info-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_INFO'});
+            return;
+          }
           if(deviceFamily == 'chromecast' && hasATVAssociation) {
             _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_INFO' });
             return;
@@ -8278,6 +8293,11 @@ class FiremoteCard extends LitElement {
         // 123 (on-screen number pad) Button Click
         // TCL sends a TCL-only key for this that the Android TV Remote integration cannot send
         if(buttonID == 'keypad-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4056'});
+            return;
+          }
             unsupportedButton();
             return;
         }
@@ -8328,6 +8348,11 @@ class FiremoteCard extends LitElement {
 
         // Input Button Click
         if(buttonID == 'input-button' && actionType == 'click') {
+          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          if(deviceType == 'tcl-google-tv') {
+            _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_TV_INPUT'});
+            return;
+          }
           if(deviceFamily == 'chromecast' && hasATVAssociation) {
             _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_TV_INPUT' });
             return;
