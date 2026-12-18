@@ -36,6 +36,20 @@ const appButtonMax = { "AF4":  6, "AF5":  6, "AF6":  6, "AFJTV": 6, "AFXF2": 6, 
                        "HO3":  6, "HO4":  6, "RC923A": 12, "AL1": appmap.size,  "AL2": appmap.size,};
 
 
+// TCL RC923A: app keys come in rows of 3. Six (two rows) as on the real remote; app_launch_7 to 12 add a row each 3.
+function rc923aAppSlots(config) {
+  let last = 0;
+  for (let i = 1; i <= 12; i++) { if (config["app_launch_" + i]) last = i; }
+  return Math.max(6, Math.ceil(last / 3) * 3);
+}
+
+// Height the RC923A adds to its short body: each extra app row, and the real remote's long empty end (remote_length: original).
+function rc923aExtraHeight(config) {
+  const rows = rc923aAppSlots(config) / 3 - 2;
+  return rows * 52.8 + (config.remote_length === 'original' ? 140.8 : 0);
+}
+
+
 function deviceAttributeQuery(deviceAttribute, configvar){
   var deviceTypeRef = configvar.device_type;
   if(configvar[deviceAttribute+'_override']) {
@@ -3916,20 +3930,7 @@ class FiremoteCard extends LitElement {
       }
     }
 
-    // TCL RC923A: app keys come in rows of 3. Six (two rows) as on the real remote; app_launch_7 to 12 add a row each 3.
-function rc923aAppSlots(config) {
-  let last = 0;
-  for (let i = 1; i <= 12; i++) { if (config["app_launch_" + i]) last = i; }
-  return Math.max(6, Math.ceil(last / 3) * 3);
-}
-
-// Height the RC923A adds to its short body: each extra app row, and the real remote's long empty end (remote_length: original).
-function rc923aExtraHeight(config) {
-  const rows = rc923aAppSlots(config) / 3 - 2;
-  return rows * 52.8 + (config.remote_length === 'original' ? 140.8 : 0);
-}
-
-function drawAppLaunchButtons(e, config, cols=3, max=6) {
+    function drawAppLaunchButtons(e, config, cols=3, max=6) {
         var spanclass = "three-col-span afappsgrid";
         if(cols == 2) {
           spanclass = "two-col-span nsappsgrid";
@@ -7158,10 +7159,6 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
             _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4514'});
             return;
           }
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
-            _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_MENU' });
-            return;
-          }
           if(['apple-tv', 'roku', 'onn'].includes(deviceFamily)) {
             unsupportedButton();
             return;
@@ -7588,7 +7585,8 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
 
         // Channel Up Button Click
         if(buttonID == 'channel-up-button' && actionType == 'click') {
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
+          // TCL Google TV (RC923A): channel keys through the Android TV Remote integration
+          if(deviceType == 'tcl-google-tv' && hasATVAssociation) {
             _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_CHANNEL_UP' });
             return;
           }
@@ -7615,8 +7613,9 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
         // Channel Up Button Hold
         if(buttonID == 'channel-up-button' && actionType == 'hold') {
           // No special behaviors noticed for this with onn.
-          // Button does not exist for Apple TV, Homatics, NVIDIA Shield, or Xiaomi - so no hold behaviors are emulated
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
+          // Button does not exist for Apple TV, Chromecast, Homatics, NVIDIA Shield, or Xiaomi - so no hold behaviors are emulated
+          // TCL Google TV (RC923A): repeat the key through the Android TV Remote integration while held
+          if(deviceType == 'tcl-google-tv' && hasATVAssociation) {
             clicked.target.addEventListener("pointerup", rls, true);
             let rpt = setInterval( function() {
               _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_CHANNEL_UP' });
@@ -7666,7 +7665,8 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
 
         // Channel Down Button Click
         if(buttonID == 'channel-down-button' && actionType == 'click') {
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
+          // TCL Google TV (RC923A): channel keys through the Android TV Remote integration
+          if(deviceType == 'tcl-google-tv' && hasATVAssociation) {
             _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_CHANNEL_DOWN' });
             return;
           }
@@ -7694,7 +7694,8 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
         if(buttonID == 'channel-down-button' && actionType == 'hold') {
           // No special behaviors noticed for this with onn.
           // Button does not exist for Apple TV, Chromecast, NVIDIA Shield, or Xiaomi - so no hold behaviors are emulated
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
+          // TCL Google TV (RC923A): repeat the key through the Android TV Remote integration while held
+          if(deviceType == 'tcl-google-tv' && hasATVAssociation) {
             clicked.target.addEventListener("pointerup", rls, true);
             let rpt = setInterval( function() {
               _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_CHANNEL_DOWN' });
@@ -7749,10 +7750,6 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
             _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4001'});
             return;
           }
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
-            _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_TV' });
-            return;
-          }
           if(['apple-tv', 'roku', 'nvidia-shield'].includes(deviceFamily)) {
             unsupportedButton();
             return;
@@ -7787,10 +7784,6 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
           // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
           if(deviceType == 'tcl-google-tv') {
             _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_SETTINGS'});
-            return;
-          }
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
-            _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_SETTINGS' });
             return;
           }
           if(['roku', 'nvidia-shield'].includes(deviceFamily)) {
@@ -7934,10 +7927,6 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
           // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
           if(deviceType == 'tcl-google-tv') {
             _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_INFO'});
-            return;
-          }
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
-            _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_INFO' });
             return;
           }
           if(!(['homatics'].includes(deviceFamily))) {
@@ -8316,15 +8305,14 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
 
 
         // 123 (on-screen number pad) Button Click
-        // TCL sends a TCL-only key for this that the Android TV Remote integration cannot send
         if(buttonID == 'keypad-button' && actionType == 'click') {
-          // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
+          // TCL Google TV (RC923A): a TCL-only key the Android TV Remote integration cannot send, so send the real remote's key through ADB
           if(deviceType == 'tcl-google-tv') {
             _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent 4056'});
             return;
           }
-            unsupportedButton();
-            return;
+          unsupportedButton();
+          return;
         }
         // 123 Button Hold
         if(buttonID == 'keypad-button' && actionType == 'hold') {
@@ -8376,10 +8364,6 @@ function drawAppLaunchButtons(e, config, cols=3, max=6) {
           // TCL Google TV (RC923A): the TV drops this key from the Android TV Remote integration (no key code), so send the real remote's key through ADB
           if(deviceType == 'tcl-google-tv') {
             _hass.callService("androidtv", "adb_command", { entity_id: _config.entity, command: 'adb shell input keyevent KEYCODE_TV_INPUT'});
-            return;
-          }
-          if(deviceFamily == 'chromecast' && hasATVAssociation) {
-            _hass.callService("remote", "send_command", { entity_id: _config.android_tv_remote_entity, command: 'KEYCODE_TV_INPUT' });
             return;
           }
           if(['apple-tv', 'roku'].includes(deviceFamily)) {
