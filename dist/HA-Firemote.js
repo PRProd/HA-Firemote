@@ -931,16 +931,16 @@ class FiremoteCard extends LitElement {
             background: #e1d2cc;
           }
 
-          /* TCL Google TV remote RC923A: dark grey brushed body, black round keys */
+          /* TCL Google TV remote RC923A: near-black brushed body, black round keys */
           .tcl-remote-body {
             --tclKey: calc(var(--sz) * 2.4rem);
             background:
-              linear-gradient(162deg, rgb(255 255 255 / 0%) 52%, rgb(255 255 255 / 7%) 70%, rgb(255 255 255 / 0%) 86%),
-              repeating-linear-gradient(90deg, rgb(255 255 255 / 4%) 0 calc(var(--sz) * 0.06rem), rgb(0 0 0 / 5%) calc(var(--sz) * 0.06rem) calc(var(--sz) * 0.19rem), rgb(255 255 255 / 2%) calc(var(--sz) * 0.19rem) calc(var(--sz) * 0.25rem)),
-              linear-gradient(90deg, #3d3f43 0%, #55575b 22%, #5b5d61 50%, #525458 78%, #3b3d41 100%);
+              linear-gradient(162deg, rgb(255 255 255 / 0%) 52%, rgb(255 255 255 / 4%) 70%, rgb(255 255 255 / 0%) 86%),
+              repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 calc(var(--sz) * 0.06rem), rgb(0 0 0 / 6%) calc(var(--sz) * 0.06rem) calc(var(--sz) * 0.19rem), rgb(255 255 255 / 1.5%) calc(var(--sz) * 0.19rem) calc(var(--sz) * 0.25rem)),
+              linear-gradient(90deg, #1c1d20 0%, #252629 22%, #2a2b2e 50%, #242528 78%, #1b1c1f 100%);
             border-radius: calc(var(--sz) * 0.9rem) calc(var(--sz) * 0.9rem) calc(var(--sz) * 0.6rem) calc(var(--sz) * 0.6rem);
-            border: solid #2f3033 calc(var(--sz) * 0.06rem);
-            box-shadow: inset 0 calc(var(--sz) * 0.06rem) 0 rgb(255 255 255 / 12%), rgb(0 0 0 / 35%) 0 calc(var(--sz) * 0.2rem) calc(var(--sz) * 0.6rem);
+            border: solid #151618 calc(var(--sz) * 0.06rem);
+            box-shadow: inset 0 calc(var(--sz) * 0.06rem) 0 rgb(255 255 255 / 9%), rgb(0 0 0 / 35%) 0 calc(var(--sz) * 0.2rem) calc(var(--sz) * 0.6rem);
             width: calc(var(--sz) * 11.1rem);
             box-sizing: border-box;
             padding: calc(var(--sz) * 1.25rem) calc(var(--sz) * 0.6rem) calc(var(--sz) * 2.6rem) calc(var(--sz) * 0.6rem);
@@ -1005,14 +1005,16 @@ class FiremoteCard extends LitElement {
             width: calc(var(--sz) * 0.16rem);
             height: calc(var(--sz) * 0.16rem);
             border-radius: 100%;
-            background: #232427;
+            background: #0b0b0c;
+            box-shadow: 0 calc(var(--sz) * 0.03rem) 0 rgb(255 255 255 / 12%);
           }
 
           .tcl-remote-body .tclIrWindow {
             width: calc(var(--sz) * 0.3rem);
             height: calc(var(--sz) * 0.3rem);
             border-radius: 100%;
-            background: #1a1b1d;
+            background: #0b0b0c;
+            box-shadow: 0 calc(var(--sz) * 0.03rem) 0 rgb(255 255 255 / 10%);
             align-self: start;
             display: grid;
           }
@@ -1220,8 +1222,8 @@ class FiremoteCard extends LitElement {
             font-weight: 900;
             font-size: calc(var(--sz) * 0.8rem);
             letter-spacing: calc(var(--sz) * 0.04rem);
-            color: #2e2f32;
-            text-shadow: 0 calc(var(--sz) * 0.05rem) 0 rgb(255 255 255 / 18%);
+            color: #a7a8ac;
+            text-shadow: 0 calc(var(--sz) * 0.04rem) 0 rgb(0 0 0 / 60%);
             user-select: none;
           }
 
