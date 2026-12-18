@@ -180,12 +180,11 @@ device_type: tcl-google-tv
 android_tv_remote_entity: remote.tcl_google_tv
 button_overrides:
   voice-button:
-    action: assist
-    start_listening: true
+    script: tv_voice_search
   keypad-button:
     script: tv_channel_keypad
 ```
-The TCL Google TV style (RC923A) draws the remote that ships with many TCL Google TV models.  Its keys go through the [Android TV Remote Integration](https://www.home-assistant.io/integrations/androidtv_remote/) entity given in `android_tv_remote_entity`.  The `entity` must be the media player from the [Android Debug Bridge Integration](https://www.home-assistant.io/integrations/androidtv/), because the app keys launch apps through it.  The mic key has no default action and shows the button override prompt until you give it one (Assist in the example above).  The 123 key sends a TCL-only key the integration cannot send, so it also needs an override.  The fifth app key is TCL TV+ on the real remote; no launcher exists for it, so that slot stays empty until you set `app_launch_5`.
+The TCL Google TV style (RC923A) draws the remote that ships with many TCL Google TV models.  Its keys go through the [Android TV Remote Integration](https://www.home-assistant.io/integrations/androidtv_remote/) entity given in `android_tv_remote_entity`.  The `entity` must be the media player from the [Android Debug Bridge Integration](https://www.home-assistant.io/integrations/androidtv/), because the app keys launch apps through it.  The mic key has no default action and shows the button override prompt until you give it one (a script in the example above).  The 123 key sends a TCL-only key the integration cannot send, so it also needs an override.  The fifth app key is TCL TV+ on the real remote; no launcher exists for it, so that slot stays empty until you set `app_launch_5`.
 
 Options:
 | Name                   | Type   | Required | Options                                                          | Description                            |
