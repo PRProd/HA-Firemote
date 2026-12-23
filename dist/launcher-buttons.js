@@ -4566,32 +4566,26 @@ const launcherData = {
       "amazon-fire": {
           "appName": "com.kpn.kpnandroidtv",
           "androidName": "com.kpn.kpnandroidtv",
-          "adbLaunchCommand": "adb shell am start -n com.kpn.kpnandroidtv/com.twentyfouri.tvbridge.webview.view.WebViewActivity",
       },
       "chromecast": {
           "appName": "com.kpn.kpnandroidtv",
           "androidName": "com.kpn.kpnandroidtv",
-          "adbLaunchCommand": "adb shell am start -n com.kpn.kpnandroidtv/com.twentyfouri.tvbridge.webview.view.WebViewActivity",
       },
       "homatics": {
           "appName": "com.kpn.kpnandroidtv",
           "androidName": "com.kpn.kpnandroidtv",
-          "adbLaunchCommand": "adb shell am start -n com.kpn.kpnandroidtv/com.twentyfouri.tvbridge.webview.view.WebViewActivity",
       },
       "nvidia-shield": {
           "appName": "com.kpn.kpnandroidtv",
           "androidName": "com.kpn.kpnandroidtv",
-          "adbLaunchCommand": "adb shell am start -n com.kpn.kpnandroidtv/com.twentyfouri.tvbridge.webview.view.WebViewActivity",
       },
       "onn": {
           "appName": "com.kpn.kpnandroidtv",
           "androidName": "com.kpn.kpnandroidtv",
-          "adbLaunchCommand": "adb shell am start -n com.kpn.kpnandroidtv/com.twentyfouri.tvbridge.webview.view.WebViewActivity",
       },
       "xiaomi": {
           "appName": "com.kpn.kpnandroidtv",
           "androidName": "com.kpn.kpnandroidtv",
-          "adbLaunchCommand": "adb shell am start -n com.kpn.kpnandroidtv/com.twentyfouri.tvbridge.webview.view.WebViewActivity",
       },
    },
 
